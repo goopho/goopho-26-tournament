@@ -51,10 +51,10 @@ self.addEventListener("fetch", (event) => {
       // cache "no-cache": chiede sempre al sito se c'è una versione nuova (niente copie vecchie di 10 minuti)
       // la pagina della Live (live.html) e quella dell'app si salvano separate
       fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then((res) => {
-        const copy = res.clone(), key = /live\.html$/.test(url.pathname) ? "./live.html" : /tvdoppia\.html$/.test(url.pathname) ? "./tvdoppia.html" : "./index.html";
+        const copy = res.clone(), key = /live\.html$/.test(url.pathname) ? "./live.html" : /tvdoppia\.html$/.test(url.pathname) ? "./tvdoppia.html" : /circuito\.html$/.test(url.pathname) ? "./circuito.html" : "./index.html";
         if (res.ok) caches.open(VERSION).then((c) => c.put(key, copy));
         return res;
-      }).catch(() => caches.match(/live\.html$/.test(url.pathname) ? "./live.html" : /tvdoppia\.html$/.test(url.pathname) ? "./tvdoppia.html" : "./index.html"))
+      }).catch(() => caches.match(/live\.html$/.test(url.pathname) ? "./live.html" : /tvdoppia\.html$/.test(url.pathname) ? "./tvdoppia.html" : /circuito\.html$/.test(url.pathname) ? "./circuito.html" : "./index.html"))
     );
     return;
   }
