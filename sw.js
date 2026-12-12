@@ -1,7 +1,7 @@
 // GOOPHO 26 - service worker: rende l'app utilizzabile anche senza internet.
 // Quando pubblichi una nuova versione dell'app, cambia il numero qui sotto
 // (es. v2, v3...) così i dispositivi scaricano l'aggiornamento.
-const VERSION = "goopho26-v303";
+const VERSION = "goopho26-v304";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,7 +13,7 @@ const APP_SHELL = [
 
 self.addEventListener("install", (event) => {
   // live.html c'è solo nella versione pubblicata: se manca non è un errore
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(APP_SHELL).then(() => c.add("./live.html").catch(() => {}))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(APP_SHELL).then(() => c.add("./live.html").catch(() => {})).then(() => c.add("./tvdoppia.html").catch(() => {}))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -51,10 +51,10 @@ self.addEventListener("fetch", (event) => {
       // cache "no-cache": chiede sempre al sito se c'è una versione nuova (niente copie vecchie di 10 minuti)
       // la pagina della Live (live.html) e quella dell'app si salvano separate
       fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then((res) => {
-        const copy = res.clone(), key = /live\.html$/.test(url.pathname) ? "./live.html" : "./index.html";
+        const copy = res.clone(), key = /live\.html$/.test(url.pathname) ? "./live.html" : /tvdoppia\.html$/.test(url.pathname) ? "./tvdoppia.html" : "./index.html";
         if (res.ok) caches.open(VERSION).then((c) => c.put(key, copy));
         return res;
-      }).catch(() => caches.match(/live\.html$/.test(url.pathname) ? "./live.html" : "./index.html"))
+      }).catch(() => caches.match(/live\.html$/.test(url.pathname) ? "./live.html" : /tvdoppia\.html$/.test(url.pathname) ? "./tvdoppia.html" : "./index.html"))
     );
     return;
   }
